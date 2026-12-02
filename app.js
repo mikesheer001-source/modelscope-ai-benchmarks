@@ -67,13 +67,25 @@ indexMetric,
 ];
 const families=[...new Set(rows.map(r=>r.family))];
 const archiveFamilies=[...new Set((window.AI_BENCHMARK_ARCHIVE?.models||[]).map(r=>r[1]))];
+// Add an older family here when a newer release supersedes it in the same model line.
+// Use gray for its filter dot, legend and chart points. Keep historical reference diamonds gold.
+const olderFamilies = new Set([
+  'GPT-5.6 Sol',
+  'GPT-6 Astra',
+  'GPT-6.1 Sol',
+  'Claude Fable 5.1',
+]);
+const olderFamilyColor = '#b8b8b8';
 const colors={
-'GPT-6 Luna':'#96a8bb','GPT-6.1 Sol':'#60a5fa','GPT-6 Sol':'#fb923c','GPT-5.6 Sol':'#c084fc',
-'GPT-6 Astra':'#2dd4bf','Claude Opus 5.5':'#e8a078','Gemini 3.8 Flash':'#b1d65b',
+'GPT-6 Luna':'#96a8bb','GPT-6 Sol':'#fb923c','Claude Opus 5.5':'#e8a078','Gemini 3.8 Flash':'#b1d65b',
 'Gemini 4 Argon':'#4ade80','GLM-5.3':'#38bdf8','Muse Spark':'#f472b6','Kimi K3':'#a78bfa','Grok 4.6':'#c4b5fd','Qwen':'#facc15','GPT-6.1 Terra':'#93c5fd',
-'Gemini 4 Neon':'#06b6d4','Gemini 4 Hydrogen':'#a3e635','Gemini 4 Carbon':'#23c483','Claude Sonnet 5.5':'#fda4af','Claude Haiku 5.5':'#fdba74','Claude Fable 5.1':'#f87171',
+'Gemini 4 Neon':'#06b6d4','Gemini 4 Hydrogen':'#a3e635','Gemini 4 Carbon':'#23c483','Claude Sonnet 5.5':'#fda4af','Claude Haiku 5.5':'#fdba74',
 'Grok 4.7':'#ddd6fe','Muse Wonder':'#e879f9','DeepSeek':'#648dff','Kimi K3.1':'#d8b4fe'};
-const familyColor=f=>colors[f]||'hsl('+Math.round(families.indexOf(f)*137.508%360)+' 68% 67%)';
+function familyColor(family) {
+  return olderFamilies.has(family)
+    ? olderFamilyColor
+    : colors[family] || 'hsl('+Math.round(families.indexOf(family)*137.508%360)+' 68% 67%)';
+}
 const costs=rows.map(r=>r.cost).filter(n=>Number.isFinite(n)&&n>=0);
 const maxLinear=Math.max(0.01,Math.ceil(Math.max(0,...costs)*10)/10);
 const minCost=Math.min(...costs.filter(n=>n>0));

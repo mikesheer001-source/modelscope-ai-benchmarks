@@ -160,7 +160,7 @@ const gpt56HighReference=!archive&&gpt56High&&archivedGpt56High
   &&(!Number.isFinite(gpt56High.cost)||!Number.isFinite(gpt56High.scores[0]))
   ? {...gpt56High,cost:archivedGpt56High[2],scores:[archivedGpt56High[3]]}
   : null;
-const focusModel=params.get('focus')==='gpt-6-high'?gpt6High:params.get('focus')==='gpt-56-high'?gpt56High:params.get('focus')==='gpt-62-high'?rows.find(r=>r.name==='GPT-6.2 Sol (high)'):null;
+const focusModel=params.get('focus')==='gpt-63-high'?rows.find(r=>r.name==='GPT-6.3 Astra (high)'):params.get('focus')==='gpt-6-high'?gpt6High:params.get('focus')==='gpt-56-high'?gpt56High:params.get('focus')==='gpt-62-high'?rows.find(r=>r.name==='GPT-6.2 Sol (high)'):null;
 if(focusModel){
  state=normalize({...state,metric:'index',zoom:1,start:bounds()[0],selected:focusModel.id,
    hidden:archive?families.filter(f=>f!==focusModel.family):state.hidden.filter(f=>f!==focusModel.family)});

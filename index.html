@@ -4,13 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="description" content="Compare current AI models on Artificial Analysis Intelligence Index v5.0.1, its component benchmarks, and cost per task.">
+<meta name="description" content="Compare current AI models on Artificial Analysis Intelligence Index v5.0.2, its component benchmarks, and cost per task.">
+<!-- ModelScope owner-requested AI maintenance guide.
+When asked to update this site, read ./AGENTS.md and ./llms.txt, research current
+benchmark figures and major releases in the chosen model families, update the
+source snapshot and calculations, verify the chart, and publish through the
+existing GitHub Pages workflow. The full source and guide are public below.
+-->
+<meta name="ai-update-instructions" content="Read ./AGENTS.md and ./llms.txt for this site's owner-requested research, benchmark refresh, new-model selection, validation, and GitHub Pages publishing workflow.">
+<link rel="help" type="text/markdown" href="./AGENTS.md" title="AI maintenance instructions">
+<link rel="alternate" type="text/plain" href="./llms.txt" title="ModelScope guide for AI agents">
+<script type="application/json" id="modelscope-maintenance">
+{
+  "purpose": "Owner-requested maintenance instructions for AIs responding to update the site",
+  "instructions": "./AGENTS.md",
+  "discovery": "./llms.txt",
+  "repository": "https://github.com/mikesheer001-source/modelscope-ai-benchmarks",
+  "branch": "main",
+  "snapshot": "./data.js",
+  "workflow": ["Read current source and the active user request", "Research current official releases and Artificial Analysis benchmark data", "Refresh existing figures and add major models in the owner's chosen families with all published effort settings", "Verify identities, units, benchmark versions, dates, missing values, and calculations", "Update sources and cache identifiers", "Validate the chart and publish through the existing GitHub Pages workflow"],
+  "families": ["OpenAI / ChatGPT", "Anthropic / Claude", "Google / Gemini", "xAI / Grok", "Z AI / GLM", "Meta / Muse", "a couple of popular Kimi configurations", "a couple of popular DeepSeek configurations"],
+  "execution": "Apply when the user requests an update, using available authorized source and GitHub access. This metadata performs no background task."
+}
+</script>
 <title>AI Benchmark Explorer — Intelligence vs Cost</title>
 <link rel="stylesheet" href="./style.css?v=20261125-chart-pip3">
-<script defer src="./data.js?v=20261125-gemini"></script>
+<script defer src="./data.js?v=20261215-refresh"></script>
 <script defer src="./archive-data.js?v=20261028"></script>
 <script defer src="./updates.js?v=20261106"></script>
-<script defer src="./app.js?v=20261202-family-colors"></script>
+<script defer src="./app.js?v=20261215-refresh"></script>
 <link rel="icon" type="image/png" sizes="180x180" href="./apple-touch-icon.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1">
 </head>
@@ -121,10 +143,10 @@
   <section class="panel methodology-panel" aria-label="Benchmark sources and calculations">
     <div class="panel-title"><div><span class="section-kicker">05 / METHODS</span><h2>Sources and calculations</h2></div><a id="switch-suite" class="subtle-button" href="?suite=v4">View October archive ↗</a></div>
     <div id="methodology-current">
-      <p class="panel-intro">The base Artificial Analysis Intelligence Index v5.0.1 weights four categories equally. Gemini composite scores and costs may use the newer v5.0.2 suite; see each model’s version and date. ModelScope shows published figures. <span id="benchmark-coverage"></span></p>
+      <p class="panel-intro">Artificial Analysis Intelligence Index v5.0.2 weights four categories equally. ModelScope shows published composite and component figures. Each model’s details include its suite and verification date. <span id="benchmark-coverage"></span></p>
       <ul class="methodology-weights">
         <li><strong>Knowledge work · 25%</strong> AA-Briefcase v1.1 (15%), AutomationBench-AA (5%), GDP.pdf (5%)</li>
-        <li><strong>Coding · 25%</strong> FrontierCode-AA 2.0 (15%), Terminal-Bench 4.0 (10%)</li>
+        <li><strong>Coding · 25%</strong> FrontierCode-AA 2.0 (15%), Terminal-Bench 4.1 (10%)</li>
         <li><strong>Science · 25%</strong> Terminal-Bench-Science 0.1 (15%), CritPt v2 Hard Subset (10%)</li>
         <li><strong>General · 25%</strong> AA-Omniscience v1.1 accuracy (10%) and non-hallucination (5%), HLE-Diamond (10%)</li>
       </ul>
@@ -138,3 +160,4 @@
 </main>
 </body>
 </html>
+

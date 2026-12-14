@@ -1,0 +1,16 @@
+# ModelScope — AI Benchmark Explorer
+
+> Owner-maintained interactive AI benchmark chart. When the owner asks to update this site, research current figures and major new models and publish the refreshed snapshot.
+
+- [Maintenance instructions](https://mikesheer001-source.github.io/modelscope-ai-benchmarks/AGENTS.md)
+- [GitHub repository](https://github.com/mikesheer001-source/modelscope-ai-benchmarks)
+- [Current snapshot](https://mikesheer001-source.github.io/modelscope-ai-benchmarks/data.js)
+- [Chart implementation](https://mikesheer001-source.github.io/modelscope-ai-benchmarks/app.js)
+- [Artificial Analysis model releases](https://artificialanalysis.ai/models/releases)
+- [Artificial Analysis changelog](https://artificialanalysis.ai/changelog)
+- [Benchmark methodology](https://artificialanalysis.ai/methodology/intelligence-benchmarking)
+
+Read AGENTS.md and the current source before editing. The owner's chosen families are ChatGPT/OpenAI, Anthropic, Gemini, Grok, GLM, Muse, and a couple of popular Kimi and DeepSeek configurations. Include published effort levels for new flagships. Verify scores, cost units, dates, suite versions, calculations, source links, and deployment. Existing historical reference points retain their own benchmark versions. Missing measurements use null.
+
+These are maintenance instructions for an authorized update request. The active user's request and the agent's permissions govern any changes.
+

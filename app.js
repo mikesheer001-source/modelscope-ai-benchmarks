@@ -9,8 +9,10 @@ const overlay=window.AI_DAILY_UPDATES;
 const live=!archive&&overlay?.index_version===version&&overlay?.snapshot_as_of===payload.as_of?overlay:{};
 const liveModels=live.models&&typeof live.models==='object'?live.models:{};
 const leaderboard='https://artificialanalysis.ai/leaderboards/models';
-const mixed=!archive&&!!payload.gemini_review_as_of;
-const indexName='Artificial Analysis Intelligence Index '+(mixed?'(v5.0.1 / v5.0.2)':'v'+version);
+const suiteVersions=[...new Set(payload.models.filter(r=>Number.isFinite(r[3])).map(r=>payload.model_versions?.[r[0]]||version))];
+const mixed=!archive&&suiteVersions.length>1;
+const versionLabel=mixed?suiteVersions.map(v=>'v'+v).join(' / '):'v'+version;
+const indexName='Artificial Analysis Intelligence Index '+versionLabel;
 const el=id=>document.getElementById(id);
 let appliedUpdates=0;
 const rows=payload.models.map((r,i)=>{
@@ -25,17 +27,17 @@ if(changed)appliedUpdates++;
 return model;
 });
 const liveUpdated=appliedUpdates>0&&typeof live.updated_at==='string';
-const versionLabel=mixed?'v5.0.1 / v5.0.2':'v'+version;
 const displayName=r=>r.name+(mixed&&r.version!==version?' · v'+r.version:'');
-el('data-status').textContent=(archive?'Historical':'Published')+' snapshot · '+payload.as_of+' · Intelligence Index '+versionLabel+(mixed?' · Gemini refreshed '+payload.gemini_review_as_of+'; other families retain base snapshot.':'')
+el('data-status').textContent=(archive?'Historical':'Published')+' snapshot · '+payload.as_of+' · Intelligence Index '+versionLabel+(mixed?' · Multiple suite versions; see model details.':'')
  +(liveUpdated?' · Index scores and costs refreshed '+live.updated_at.slice(0,10)+' UTC for '+appliedUpdates+' models.':'.');
-el('snapshot-heading').textContent=rows.length+' configurations · Index '+versionLabel+' · '+(mixed?'Gemini '+payload.gemini_review_as_of+' / base '+payload.as_of:payload.as_of);
+el('snapshot-heading').textContent=rows.length+' configurations · Index '+versionLabel+' · '+payload.as_of;
 el('suite-status').textContent=archive?'October archive':'Benchmark snapshot';
 el('methodology-current').hidden=archive;
 el('methodology-archive').hidden=!archive;
 if(!archive)el('benchmark-coverage').textContent=rows.filter(r=>r.scores.slice(1).every(Number.isFinite)).length
  +' of '+rows.length+' configurations have all nine component scores in this snapshot.'
- +(mixed?' Gemini composite scores and task costs use v5.0.2; the remaining families use v5.0.1. Cross-version frontiers are hidden. New component scores appear only when verified; older component values may be retained, and Terminal-Bench 4.0 is not replaced by 4.1.':(payload.review?' '+payload.review.verified_figures+' figures were checked against current source tables. '+payload.review.retained_figures+' figures carry over from the earlier snapshot.':''));
+ +(mixed?' Models with different suite versions have no shared frontier.':'')
+ +(payload.review?' '+payload.review.verified_figures.toLocaleString()+' figures were checked against current sources. '+payload.review.retained_figures+' figures retain earlier verification dates.':'');
 const suiteLink=el('switch-suite');
 suiteLink.href=archive?'./':'?suite=v4';
 suiteLink.textContent=archive?'Return to current benchmarks ↗':'View October archive ↗';
@@ -59,7 +61,7 @@ indexMetric,
 {key:'automation',short:'AutomationBench-AA',name:'AutomationBench-AA',unit:'%',desc:'SaaS workflow completion with guardrails · 5% weight',pos:2},
 {key:'gdppdf',short:'GDP.pdf',name:'GDP.pdf',unit:'%',desc:'Professional document reasoning · 5% weight',pos:3},
 {key:'frontiercode',short:'FrontierCode-AA 2.0',name:'FrontierCode-AA 2.0',unit:'%',desc:'Open-source coding tasks graded on merge readiness · 15% weight',pos:4},
-{key:'terminal',short:'Terminal-Bench 4.0',name:'Terminal-Bench 4.0',unit:'%',desc:'Agentic coding and terminal tasks · 10% weight',pos:5},
+{key:'terminal',short:'Terminal-Bench 4.1',name:'Terminal-Bench 4.1',unit:'%',desc:'Agentic coding and terminal tasks · 10% weight',pos:5},
 {key:'science',short:'Terminal-Bench-Science',name:'Terminal-Bench-Science 0.1',unit:'%',desc:'Terminal-based scientific research tasks · 15% weight',pos:6},
 {key:'critpt',short:'CritPt v2',name:'CritPt v2 (Hard Subset)',unit:'%',desc:'Physics research problems · 10% weight',pos:7},
 {key:'omni',short:'AA-Omniscience',name:'AA-Omniscience v1.1',unit:'Net score',desc:'Knowledge accuracy and non-hallucination · 15% combined weight',pos:8},
@@ -73,10 +75,13 @@ const olderFamilies = new Set([
   'GPT-5.6 Sol',
   'GPT-6 Astra',
   'GPT-6.1 Sol',
+  'GPT-6.2 Astra',
+  'GLM-5.3',
   'Claude Fable 5.1',
 ]);
 const olderFamilyColor = '#b8b8b8';
 const colors={
+'GPT-6.3 Astra':'#2dd4bf','GPT-6.2 Sol':'#60a5fa','GLM-5.4':'#38bdf8','Muse Ember 1.1':'#fb7185',
 'GPT-6 Luna':'#96a8bb','GPT-6 Sol':'#fb923c','Claude Opus 5.5':'#e8a078','Gemini 3.8 Flash':'#b1d65b',
 'Gemini 4 Argon':'#4ade80','GLM-5.3':'#38bdf8','Muse Spark':'#f472b6','Kimi K3':'#a78bfa','Grok 4.6':'#c4b5fd','Qwen':'#facc15','GPT-6.1 Terra':'#93c5fd',
 'Gemini 4 Neon':'#06b6d4','Gemini 4 Hydrogen':'#a3e635','Gemini 4 Carbon':'#23c483','Claude Sonnet 5.5':'#fda4af','Claude Haiku 5.5':'#fdba74',
@@ -220,8 +225,9 @@ function chartYDomain(list){
 }
 function formatValue(n,metric=metricFor()){
 if(!Number.isFinite(n))return archive?'Not reported':'Unavailable in snapshot';
-if(metric.unit==='%')return n+'%';
-return metric.unit==='Elo-style score'?n.toLocaleString()+' Elo':String(n);
+const rounded=Number(n.toFixed(metric.unit==='Elo-style score'?0:1));
+if(metric.unit==='%')return rounded+'%';
+return metric.unit==='Elo-style score'?rounded.toLocaleString()+' Elo':String(rounded);
 }
 function xTickValues(){
 const start=state.start,end=start+span(),s=span();
@@ -266,7 +272,7 @@ svgEl('line',{x1:X,y1:g.t,x2:X,y2:g.b,stroke:'#94a3b8','stroke-opacity':.13});
 svgEl('text',{x:X,y:g.b+23,'text-anchor':'middle',fill:'#90a4bd','font-size':11,'font-family':'system-ui'},plot,formatTickCost(value));
 }
 svgEl('text',{x:(g.l+g.r)/2,y:g.h-29,'text-anchor':'middle',fill:'#8ba5c1','font-size':12,'font-family':'system-ui'},plot,'Cost per Intelligence Index task (USD)');
-svgEl('text',{x:(g.l+g.r)/2,y:g.h-10,'text-anchor':'middle',fill:'#95a9c2','font-size':11,'font-family':'system-ui'},plot,'Source: Artificial Analysis · '+versionLabel+(mixed?' · Gemini refreshed '+payload.gemini_review_as_of:' · '+payload.as_of));
+svgEl('text',{x:(g.l+g.r)/2,y:g.h-10,'text-anchor':'middle',fill:'#95a9c2','font-size':11,'font-family':'system-ui'},plot,'Source: Artificial Analysis · '+versionLabel+' · '+payload.as_of);
 svgEl('text',{x:17,y:(g.t+g.b)/2,transform:'rotate(-90 17 '+((g.t+g.b)/2)+')','text-anchor':'middle',fill:'#8ba5c1','font-size':12,'font-family':'system-ui'},plot,m.unit);
 const points=svgEl('g',{'clip-path':'url(#points-clip)'});
 const efficient=frontier(list);
@@ -413,7 +419,14 @@ const a=document.createElement('small'),b=document.createElement('strong');a.tex
 }
 const heading=document.createElement('h3');heading.textContent='All benchmark results';heading.style.cssText='font-size:12px;margin:12px 0;color:#c5daee';
 const values=document.createElement('div');values.className='detail-values';
-metrics.forEach(mm=>{const label=document.createElement('span'),value=document.createElement('strong');label.textContent=mm.name;value.textContent=formatValue(score(r,mm),mm);values.append(label,value);});
+metrics.forEach(mm=>{
+ const label=document.createElement('span'),value=document.createElement('strong');
+ const checked=payload.model_metric_dates?.[r.name]?.[mm.pos+1];
+ label.textContent=mm.name+(checked&&checked!==payload.as_of?' · verified '+checked:'');
+ value.textContent=formatValue(score(r,mm),mm);
+ if(checked)value.title='Source checked '+checked;
+ values.append(label,value);
+});
 details.append(name,sub);
 if(r===gpt6High||r===gpt56High){
  const note=document.createElement('p');
@@ -744,3 +757,4 @@ function setupRemovalChecklist(){
 }
 if(!archive)setupRemovalChecklist();
 })();
+

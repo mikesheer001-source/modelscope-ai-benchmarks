@@ -35,6 +35,21 @@ The workflow deploys automatically on push to `main`, or it can be run manually 
 
 The three High-effort ChatGPT choices now link to their API benchmark references: GPT-6.2 Sol High, GPT-6 Sol High and GPT-5.6 Sol High. The current dataset adds only the missing GPT-5.6 Sol High reference (four verified component scores from [Artificial Analysis](https://artificialanalysis.ai/models/comparisons/gpt-6-sol-high-vs-gpt-5-6-sol-high)). Its current overall score and per-task cost are unreported; the October v4.3.2 historical point is separately marked and excluded from the current frontier. Other benchmark rows retain their November 18 snapshot. The API figures are not measurements of ChatGPT's High preset.
 
+## December 15, 2026 refresh
+
+The current snapshot contains **101 configurations from 8 developers**, with **1,083 numeric figures verified** against the public Artificial Analysis chart data. The refresh changes 785 previously displayed values, including precision corrections, and adds 10 configurations. Seven historical reference values retain their earlier verification dates.
+
+- GPT-6.3 Astra adds Low, Medium, High, Xhigh, Max, and Persistent.
+- GLM-5.4 adds Low, High, and Max.
+- Muse Ember 1.1 adds Max.
+- The current suite is Intelligence Index v5.0.2 with Terminal-Bench 4.1. Omniscience net scores are now available for the new flagships and Gemini models.
+- Calculations retain six decimal places from the evaluator's public chart data. Display figures are rounded for readability. The Pareto frontier uses the stored precision.
+- Missing costs or measurements remain blank. The two ChatGPT High reference rows retain their historical provenance, with archive links.
+
+### Future AI updates
+
+The owner-requested maintenance workflow is in [AGENTS.md](AGENTS.md), with a discovery summary in [llms.txt](llms.txt). The site's HTML head links to both files and embeds non-rendered maintenance JSON. A future AI can read these instructions when asked to update the site and use authorized GitHub access to research, edit, validate, and publish. The source metadata itself performs no scheduled updates.
+
 ## November 18, 2026 snapshot
 
 The November 18 view contained **81 configurations from 8 model developers**. GPT-6.2 Astra and GPT-6.2 Sol each add five reasoning effort levels. [Artificial Analysis publishes the Intelligence Index, cost per task, and eight component scores for each setting](https://artificialanalysis.ai/es/models/comparisons/gpt-6-2-astra-vs-gpt-6-2-sol). The AA-Omniscience net-score cells for GPT-6.2 are blank pending direct verification.
@@ -136,3 +151,4 @@ To **disable** automatic publishing, delete the variable
 `AA_PUBLIC_SHARING_ALLOWED` or set it to `false`. The current published data remains
 until deliberately changed; disabling future refreshes does not erase previously
 published values.
+

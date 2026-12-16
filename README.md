@@ -9,7 +9,7 @@ A standalone, mobile-friendly explorer for Artificial Analysis benchmark results
 - Press a single **Y-axis start** button to cycle between Zero and Lowest model (with padding; negative values still shown).
 - Press the **Pareto frontier** button to show/hide the efficient frontier.
 - Zoom slider immediately below the chart (1×–60×), horizontal drag-pan, and pinch/wheel zoom.
-- Hide or restore model families individually; **Flip all** reverses every selection.
+- Hide or restore model families individually in the Latest / primary and Older / secondary sections; **Flip all** reverses every selection across both. Section placement does not change the chart selection or Pareto calculation.
 - Dynamic Pareto frontier, point inspection, searchable model data table, selected-model CSV export, and shareable URL settings.
 - Works without a server, build step, account, API key, or external JavaScript dependency.
 

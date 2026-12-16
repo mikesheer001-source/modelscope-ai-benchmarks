@@ -79,6 +79,18 @@ const olderFamilies = new Set([
   'GLM-5.3',
   'Claude Fable 5.1',
 ]);
+// Filter placement is independent of chart visibility and the selected metric's Pareto frontier.
+// Older or secondary families remain fully selectable; retain existing chart colors.
+const secondaryFamilies = new Set([
+  ...olderFamilies,
+  'GPT-6 Luna',
+  'GPT-6 Sol',
+  'Gemini 3.5 Flash-Lite',
+  'Gemini 3.8 Flash',
+  'Kimi K3',
+  'Muse Glimmer',
+  'Muse Spark',
+]);
 const olderFamilyColor = '#b8b8b8';
 const colors={
 'GPT-6.3 Astra':'#2dd4bf','GPT-6.2 Sol':'#60a5fa','GLM-5.4':'#38bdf8','Muse Ember 1.1':'#fb7185',
@@ -363,36 +375,64 @@ metricHolder.append(btn);
 });
 }
 function drawFamilies(){
-familyHolder.replaceChildren();
-const hidden=new Set(state.hidden);
-const groups=new Map(['ChatGPT','Anthropic','Gemini','Miscellaneous'].map(label=>[label,[]]));
-for(const family of families){
-  const creator=payload.creators?.[family];
-  const group=creator==='OpenAI'||family.startsWith('GPT-')?'ChatGPT':
-    creator==='Anthropic'||family.startsWith('Claude ')?'Anthropic':
-    family.startsWith('Gemini ')?'Gemini':'Miscellaneous';
-  groups.get(group).push(family);
-}
-for(const [label,members] of groups){
-  if(!members.length)continue;
-  const column=document.createElement('div');
-  column.className='family-column';
-  column.setAttribute('role','group');
-  column.setAttribute('aria-label',label);
-  const heading=document.createElement('h3');
-  heading.textContent=label;
-  column.append(heading);
-  familyHolder.append(column);
-  members.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(f=>{
-const btn=document.createElement('button'),dot=document.createElement('span'),text=document.createElement('span'),x=document.createElement('span');
-btn.type='button';btn.className='family-button'+(hidden.has(f)?' hidden':'');btn.setAttribute('aria-pressed',String(!hidden.has(f)));
-dot.className='family-dot';dot.style.background=familyColor(f);text.textContent=f+' ('+rows.filter(r=>r.family===f).length+')';x.className='family-x';x.textContent=hidden.has(f)?'↺':'×';
-btn.append(dot,text,x);
-btn.addEventListener('click',()=>update({hidden:hidden.has(f)?state.hidden.filter(n=>n!==f):[...state.hidden,f]}));
-column.append(btn);
-  });
-}
-el('filter-summary').textContent=(families.length-state.hidden.length)+' / '+families.length+' families shown';
+  familyHolder.replaceChildren();
+  const hidden=new Set(state.hidden);
+  const sections=archive
+    ? [{title:null,members:families}]
+    : [
+        {title:'Latest / primary families',members:families.filter(f=>!secondaryFamilies.has(f))},
+        {title:'Older / secondary families',members:families.filter(f=>secondaryFamilies.has(f))}
+      ];
+  for(const {title,members} of sections){
+    if(!members.length)continue;
+    const section=document.createElement('section');
+    section.className='family-section';
+    if(title){
+      const heading=document.createElement('h3');
+      heading.className='family-section-title';
+      heading.textContent=title;
+      section.append(heading);
+      section.setAttribute('aria-label',title);
+    }
+    const grid=document.createElement('div');
+    grid.className='family-buttons';
+    const groups=new Map(['ChatGPT','Anthropic','Gemini','Miscellaneous'].map(label=>[label,[]]));
+    for(const family of members){
+      const creator=payload.creators?.[family];
+      const group=creator==='OpenAI'||family.startsWith('GPT-')?'ChatGPT':
+        creator==='Anthropic'||family.startsWith('Claude ')?'Anthropic':
+        family.startsWith('Gemini ')?'Gemini':'Miscellaneous';
+      groups.get(group).push(family);
+    }
+    for(const [label,groupMembers] of groups){
+      if(!groupMembers.length)continue;
+      const column=document.createElement('div');
+      column.className='family-column';
+      column.setAttribute('role','group');
+      column.setAttribute('aria-label',label);
+      const heading=document.createElement(title?'h4':'h3');
+      heading.textContent=label;
+      column.append(heading);
+      grid.append(column);
+      groupMembers.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(f=>{
+        const btn=document.createElement('button'),dot=document.createElement('span'),text=document.createElement('span'),x=document.createElement('span');
+        btn.type='button';
+        btn.className='family-button'+(hidden.has(f)?' hidden':'');
+        btn.setAttribute('aria-pressed',String(!hidden.has(f)));
+        dot.className='family-dot';
+        dot.style.background=familyColor(f);
+        text.textContent=f+' ('+rows.filter(r=>r.family===f).length+')';
+        x.className='family-x';
+        x.textContent=hidden.has(f)?'↺':'×';
+        btn.append(dot,text,x);
+        btn.addEventListener('click',()=>update({hidden:hidden.has(f)?state.hidden.filter(n=>n!==f):[...state.hidden,f]}));
+        column.append(btn);
+      });
+    }
+    section.append(grid);
+    familyHolder.append(section);
+  }
+  el('filter-summary').textContent=(families.length-state.hidden.length)+' / '+families.length+' families shown';
 }
 function drawLegend(){
 const l=el('legend');l.replaceChildren();

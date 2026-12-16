@@ -83,7 +83,6 @@ const olderFamilies = new Set([
 // Older or secondary families remain fully selectable; retain existing chart colors.
 const secondaryFamilies = new Set([
   ...olderFamilies,
-  'GPT-6 Luna',
   'GPT-6 Sol',
   'Gemini 3.5 Flash-Lite',
   'Gemini 3.8 Flash',
